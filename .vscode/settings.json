@@ -48,10 +48,6 @@
     "editorHint.border": "#ff0000"
   },
   "githubIssues.issueBranchTitle": "issue${issueNumber}/${sanitizedIssueTitle}",
-  "sonarlint.connectedMode.project": {
-    "connectionId": "toughtechs151",
-    "projectKey": "ToughTechs151_MotorSpeedControl"
-  },
   "java.checkstyle.version": "10.12.1",
   "githubPullRequests.createOnPublishBranch": "never",
   "githubPullRequests.notifications": "pullRequests",
@@ -95,8 +91,6 @@
   "VsCodeTaskButtons.showCounter": false,
   "roborio.username": "lvuser",
   "roborio.hostname": "roborio-151-frc.local",
-  "sonarcloud.orgname": "ToughTechs151",
-  "sonarcloud.projectname": "MotorSpeedControl",
   "java.completion.favoriteStaticMembers": [
     "org.assertj.core.api.Assertion.*",
     "org.junit.Assert.*",

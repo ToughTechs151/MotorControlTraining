@@ -33,6 +33,7 @@ public final class Constants {
     }
 
     public static final int MOTOR_PORT = 1;
+    public static final int CURRENT_LIMIT = 40;
 
     // Constants for motor control
     public static final double VOLTAGE_COMMAND = 6.0;
