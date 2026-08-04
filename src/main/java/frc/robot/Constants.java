@@ -25,6 +25,8 @@ public final class Constants {
   // Set to true to log each frame of command execution. To false to disable.
   public static final boolean COMMAND_EXECUTE_LOG = false;
 
+  // Enable tuning controller constants
+  public static final boolean TUNING_MODE = true;
   /** Constants used for the Motor subsystem. */
   public static final class MotorConstants {
 
@@ -36,7 +38,8 @@ public final class Constants {
     public static final int CURRENT_LIMIT = 40;
 
     // Constants for motor control
-    public static final double VOLTAGE_COMMAND = 6.0;
+    public static final double VOLTAGE_COMMAND = 6.0; // Fixed voltage command
+    public static final double ADJUSTABLE_VOLTAGE_COMMAND = 8.0; // Default voltage for tunable
 
     public static final double MOTOR_GEAR_RATIO =
         1.0; // Ratio of motor rotations to output rotations

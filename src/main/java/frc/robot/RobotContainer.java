@@ -9,10 +9,13 @@ import edu.wpi.first.wpilibj.PowerDistribution;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.StartEndCommand;
+import edu.wpi.first.wpilibj2.command.DeferredCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import frc.robot.Constants.MotorConstants;
 import frc.robot.Constants.OIConstants;
 import frc.robot.subsystems.MotorSubsystem;
+import frc.robot.util.TunableNumber;
+import java.util.Set;
 
 /**
  * This class is where the bulk of the robot should be declared. Since Command-based is a
@@ -33,6 +36,10 @@ public class RobotContainer {
   // Create the motor subsystem.
   private final MotorSubsystem motor = new MotorSubsystem(MotorSubsystem.initializeHardware());
 
+  // A tunable number for adjusting the motor voltage command for the triggers.
+  private TunableNumber adjustableVoltage =
+      new TunableNumber("Motor Trigger Voltage", MotorConstants.ADJUSTABLE_VOLTAGE_COMMAND);
+
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
 
@@ -49,21 +56,26 @@ public class RobotContainer {
     operatorController
         .rightTrigger()
         .whileTrue(
-            new StartEndCommand(
-                    () -> motor.setVoltage(Constants.MotorConstants.VOLTAGE_COMMAND),
-                    () -> motor.setVoltage(0.0),
-                    motor)
+            new DeferredCommand(
+                    () ->
+                        Commands.startEnd(
+                            () -> motor.setVoltage(adjustableVoltage.get()),
+                            () -> motor.setVoltage(0.0)),
+                    Set.of(motor))
                 .withName("Motor: Run Forward"));
 
     operatorController
         .leftTrigger()
         .whileTrue(
-            new StartEndCommand(
-                    () -> motor.setVoltage(-Constants.MotorConstants.VOLTAGE_COMMAND),
-                    () -> motor.setVoltage(0.0),
-                    motor)
+            new DeferredCommand(
+                    () ->
+                        Commands.startEnd(
+                            () -> motor.setVoltage(-adjustableVoltage.get()),
+                            () -> motor.setVoltage(0.0)),
+                    Set.of(motor))
                 .withName("Motor: Run Reverse"));
 
+    // Run the motor at the defined voltage (+/-) while the right / left bumper is held.
     operatorController
         .rightBumper()
         .whileTrue(
@@ -78,6 +90,7 @@ public class RobotContainer {
                 .runWithVoltage(-Constants.MotorConstants.VOLTAGE_COMMAND)
                 .withName("Motor: Run Reverse Factory"));
 
+    // Run the motor at the defined voltage (+) while the A button is held up to 5 seconds
     operatorController
         .a()
         .onTrue(
@@ -86,6 +99,7 @@ public class RobotContainer {
                 .withTimeout(5.0)
                 .withName("Motor: Run 5 Seconds"));
 
+    // Run the motor at a sequence of increasing voltages while the B button is held
     operatorController
         .b()
         .onTrue(
@@ -103,8 +117,11 @@ public class RobotContainer {
                     Commands.print("*** Set motor to " + Constants.MotorConstants.VOLTAGE_COMMAND),
                     motor.runWithVoltage(Constants.MotorConstants.VOLTAGE_COMMAND).withTimeout(2.0))
                 .withName("Step Up"));
+
+    // Run the motor using a custom command while the X button is held
     operatorController.x().whileTrue(new RunFixed(1.0, motor));
 
+    // Run the motor with left joystick Y axis control as the default command
     motor.setDefaultCommand(
         new RunJoystick(
             () ->
