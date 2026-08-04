@@ -11,7 +11,11 @@ import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkMaxConfig;
+import edu.wpi.first.util.sendable.SendableBuilder;
 import edu.wpi.first.wpilibj.DataLogManager;
+import edu.wpi.first.wpilibj.shuffleboard.Shuffleboard;
+import edu.wpi.first.wpilibj.shuffleboard.ShuffleboardTab;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.MotorConstants;
 
@@ -41,6 +45,9 @@ public class MotorSubsystem extends SubsystemBase implements AutoCloseable {
     this.encoder = motorHardware.encoder;
 
     initializeMotor();
+
+    ShuffleboardTab sbMotorTab = Shuffleboard.getTab("Motor");
+    sbMotorTab.addNumber("Motor Voltage", this::getVoltageCommand);
   }
 
   private void initializeMotor() {
@@ -80,7 +87,8 @@ public class MotorSubsystem extends SubsystemBase implements AutoCloseable {
   @Override
   public void periodic() {
     // Put periodic functions like dashboards and data logging here.
-
+    SmartDashboard.putNumber("Motor Voltage", getVoltageCommand());
+    SmartDashboard.putNumber("Motor Velocity", getSpeed());
   }
 
   /** Set the output voltage to the motor. */
@@ -125,6 +133,12 @@ public class MotorSubsystem extends SubsystemBase implements AutoCloseable {
   /** Returns the motor current. */
   public double getCurrent() {
     return motor.getOutputCurrent();
+  }
+
+  @Override
+  public void initSendable(SendableBuilder builder) {
+    super.initSendable(builder);
+    builder.addDoubleProperty("Velocity", this::getSpeed, null);
   }
 
   /** Close any objects that support it. */
