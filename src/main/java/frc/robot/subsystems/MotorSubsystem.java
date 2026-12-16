@@ -98,6 +98,7 @@ public class MotorSubsystem extends SubsystemBase implements AutoCloseable {
     // Put periodic functions like dashboards and data logging here.
     SmartDashboard.putNumber("Motor Voltage", getVoltageCommand());
     SmartDashboard.putNumber("Motor Velocity", getSpeed());
+    SmartDashboard.putNumber("Motor Current", getCurrent());
 
     positionLog.append(encoder.getPosition());
   }
